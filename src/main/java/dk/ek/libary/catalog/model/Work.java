@@ -5,10 +5,13 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 
 @Entity
@@ -20,21 +23,27 @@ public class Work {
     private WorkType workType;
     private String details;
     private String author;
-    private String subjects;
+    private String subject;
 
     @OneToMany(mappedBy = "work", cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE})
     private List<Edition> editions = new ArrayList<>();
 
+    @ManyToMany
+    private Set<Author> authors = new HashSet<>();
+
+    @ManyToMany
+    private Set<Subject> subjects = new HashSet<>();
+
     public Work() {
     }
 
-    public Work(Long id, String title, WorkType workType, String details, String author, String subjects) {
+    public Work(Long id, String title, WorkType workType, String details, String author, String subject) {
         this.id = id;
         this.title = title;
         this.workType = workType;
         this.details = details;
         this.author = author;
-        this.subjects = subjects;
+        this.subject = subject;
     }
 
     public Long getId() {
@@ -77,12 +86,12 @@ public class Work {
         this.author = authors;
     }
 
-    public String getSubjects() {
-        return subjects;
+    public String getSubject() {
+        return subject;
     }
 
-    public void setSubjects(String subjects) {
-        this.subjects = subjects;
+    public void setSubject(String subjects) {
+        this.subject = subjects;
     }
 
     public List<Edition> getEditions() {

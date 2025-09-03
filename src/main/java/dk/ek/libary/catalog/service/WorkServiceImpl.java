@@ -58,7 +58,7 @@ public class WorkServiceImpl implements WorkService {
             updatedWork.setWorkType(WorkType.valueOf(workDto.workType().toUpperCase()));
             updatedWork.setDetails(workDto.details());
             updatedWork.setAuthor(workDto.author());
-            updatedWork.setSubjects(workDto.subjects());
+            updatedWork.setSubject(workDto.subjects());
 
             return workMapper.toDto(workRepository.save(updatedWork));
         }

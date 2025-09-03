@@ -17,7 +17,7 @@ public class WorkMapper {
         for (var edition:work.getEditions()) {
             editions.add(EditionMapper.toDto(edition));
         }
-        return new WorkDTO.WorkDto(work.getId(), work.getTitle(), work.getWorkType().name(), work.getDetails(), work.getAuthor(), editions, work.getSubjects());
+        return new WorkDTO.WorkDto(work.getId(), work.getTitle(), work.getWorkType().name(), work.getDetails(), work.getAuthor(), editions, work.getSubject());
     }
 
     public Work toEntity(WorkDTO.WorkDto workDto) {
@@ -27,7 +27,7 @@ public class WorkMapper {
         work.setWorkType(WorkType.valueOf(workDto.workType()));
         work.setDetails(workDto.details());
         work.setAuthor(workDto.author());
-        work.setSubjects(workDto.subjects());
+        work.setSubject(workDto.subjects());
 
         List<Edition> editions = new ArrayList<>();
         for (var edDto : workDto.editions()) {

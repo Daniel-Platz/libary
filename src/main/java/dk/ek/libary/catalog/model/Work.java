@@ -22,28 +22,25 @@ public class Work {
     private String title;
     private WorkType workType;
     private String details;
-    private String author;
-    private String subject;
+
 
     @OneToMany(mappedBy = "work", cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE})
     private List<Edition> editions = new ArrayList<>();
 
-    @ManyToMany
+    @ManyToMany (cascade = { CascadeType.PERSIST, CascadeType.MERGE })
     private Set<Author> authors = new HashSet<>();
 
-    @ManyToMany
+    @ManyToMany (cascade = { CascadeType.PERSIST, CascadeType.MERGE })
     private Set<Subject> subjects = new HashSet<>();
 
     public Work() {
     }
 
-    public Work(Long id, String title, WorkType workType, String details, String author, String subject) {
+    public Work(Long id, String title, WorkType workType, String details) {
         this.id = id;
         this.title = title;
         this.workType = workType;
         this.details = details;
-        this.author = author;
-        this.subject = subject;
     }
 
     public Long getId() {
@@ -78,20 +75,42 @@ public class Work {
         this.details = details;
     }
 
-    public String getAuthor() {
-        return author;
+   public Set<Author> getAuthors() {
+        return authors;
+   }
+
+   public void setAuthors(Set<Author> authors) {
+        this.authors = authors;
+   }
+
+    public void addAuthor(Author author) {
+        if (author == null) return;
+        this.authors.add(author);
+        author.getWorks().add(this);
     }
 
-    public void setAuthor(String authors) {
-        this.author = authors;
+    public void removeAuthor(Author author) {
+        if (author == null) return;
+        this.authors.remove(author);
+        author.getWorks().remove(this);
     }
 
-    public String getSubject() {
-        return subject;
+    public Set<Subject> getSubjects() {
+        return subjects;
     }
 
-    public void setSubject(String subjects) {
-        this.subject = subjects;
+    public void setSubjects(Set<Subject> subjects) {
+        this.subjects = subjects;
+    }
+
+    public void addSubject(Subject subject) {
+        if (subject == null) return;
+        this.subjects.add(subject);
+    }
+
+    public void removeSubject(Subject subject) {
+        if (subject == null) return;
+        this.subjects.remove(subject);
     }
 
     public List<Edition> getEditions() {

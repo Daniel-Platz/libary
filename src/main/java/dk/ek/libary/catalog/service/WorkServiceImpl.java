@@ -21,10 +21,9 @@ public class WorkServiceImpl implements WorkService {
         this.workMapper = workMapper;
     }
 
-
     @Override
-    public WorkDTO.WorkDto createWork(WorkDTO.WorkDto workDto) {
-        Work work = workMapper.toEntity(workDto);
+    public WorkDTO.WorkDto createWork(WorkDTO.WorkDto dto) {
+        Work work = workMapper.toEntity(dto);
         work.setId(null);
         return workMapper.toDto(workRepository.save(work));
     }
@@ -32,37 +31,47 @@ public class WorkServiceImpl implements WorkService {
     @Override
     public List<WorkDTO.WorkDto> getAllWorks() {
         List<Work> works = workRepository.findAll();
-        List<WorkDTO.WorkDto> workDtos = new ArrayList<>();
-        for (var work : works) {
-            workDtos.add(workMapper.toDto(work));
-        }
-        return workDtos;
+        List<WorkDTO.WorkDto> out = new ArrayList<>();
+        for (Work w : works) out.add(workMapper.toDto(w));
+        return out;
     }
 
     @Override
     public WorkDTO.WorkDto getWorkById(Long id) {
-        Optional<Work> workOpt = workRepository.findById(id);
-        if (workOpt.isPresent()) {
-            return workMapper.toDto(workOpt.get());
-        }
+        Optional<Work> opt = workRepository.findById(id);
+        if (opt.isPresent()) return workMapper.toDto(opt.get());
         throw new RuntimeException("Work not found with id: " + id);
     }
 
     @Override
-    public WorkDTO.WorkDto updateWork(Long id, WorkDTO.WorkDto workDto) {
-        Optional<Work> existingWork = workRepository.findById(id);
-        if (existingWork.isPresent()) {
-            Work updatedWork = existingWork.get();
+    public WorkDTO.WorkDto updateWork(Long id, WorkDTO.WorkDto dto) {
+        Work existing = workRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Work not found with id: " + id));
 
-            updatedWork.setTitle(workDto.title());
-            updatedWork.setWorkType(WorkType.valueOf(workDto.workType().toUpperCase()));
-            updatedWork.setDetails(workDto.details());
-            updatedWork.setAuthor(workDto.author());
-            updatedWork.setSubject(workDto.subjects());
-
-            return workMapper.toDto(workRepository.save(updatedWork));
+        // primitive fields
+        existing.setTitle(dto.title());
+        if (dto.workType() != null) {
+            existing.setWorkType(WorkType.valueOf(dto.workType().toUpperCase()));
+        } else {
+            existing.setWorkType(null);
         }
-        throw new RuntimeException("Work not found with id: " + id);
+        existing.setDetails(dto.details());
+
+        if (dto.authors() != null) {
+            existing.getAuthors().clear();
+            for (var aDto : dto.authors()) {
+                existing.addAuthor(workMapper.toEntity(dto).getAuthors().iterator().next());
+            }
+        }
+        if (dto.subjects() != null) {
+            existing.getSubjects().clear();
+            for (var sDto : dto.subjects()) {
+                existing.addSubject(workMapper.toEntity(dto).getSubjects().iterator().next());
+            }
+        }
+
+
+        return workMapper.toDto(workRepository.save(existing));
     }
 
     @Override
@@ -79,12 +88,9 @@ public class WorkServiceImpl implements WorkService {
         if (title == null || title.isEmpty()) {
             throw new RuntimeException("No works found with title " + title);
         }
-
         List<Work> works = workRepository.findByTitleContaining(title);
-        List<WorkDTO.WorkDto> workDtos = new ArrayList<>();
-        for (var work : works) {
-            workDtos.add(workMapper.toDto(work));
-        }
-        return workDtos;
+        List<WorkDTO.WorkDto> out = new ArrayList<>();
+        for (Work w : works) out.add(workMapper.toDto(w));
+        return out;
     }
 }

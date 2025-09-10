@@ -43,4 +43,12 @@ public class Author {
     public void setName(String name) {
         this.name = name;
     }
+
+    public Set<Work> getWorks() {
+        return works;
+    }
+
+    public void setWorks(Set<Work> works) {
+        this.works = works;
+    }
 }
